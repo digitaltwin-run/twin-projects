@@ -2,17 +2,32 @@
 
 from __future__ import annotations
 
-from typing import Any, Mapping
+from collections.abc import Mapping
+from typing import Any
 
 EXPORT_SCHEMA = "digitaltwin.twin-projects.export/v1"
 COST_KEYS: frozenset[str] = frozenset(
-    {"cost", "costs", "cost_minor", "unit_cost", "margin", "marza", "koszt", "contractor_cost", "markup"}
+    {
+        "cost",
+        "costs",
+        "cost_minor",
+        "unit_cost",
+        "margin",
+        "marza",
+        "koszt",
+        "contractor_cost",
+        "markup",
+    }
 )
 
 
 def _strip_cost_fields(node: Any) -> Any:
     if isinstance(node, dict):
-        return {k: _strip_cost_fields(v) for k, v in node.items() if str(k).lower() not in COST_KEYS}
+        return {
+            k: _strip_cost_fields(v)
+            for k, v in node.items()
+            if str(k).lower() not in COST_KEYS
+        }
     if isinstance(node, list):
         return [_strip_cost_fields(x) for x in node]
     return node
@@ -43,7 +58,9 @@ def build_package_export(
         }
     if visibility == "private":
         if not isinstance(tenant_scope, str) or not tenant_scope.strip():
-            raise ValueError("private package requires an explicit dedicated tenant_scope")
+            raise ValueError(
+                "private package requires an explicit dedicated tenant_scope"
+            )
         return {
             "schema": EXPORT_SCHEMA,
             "source": source.strip(),
